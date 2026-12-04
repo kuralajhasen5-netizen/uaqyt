@@ -1,0 +1,1308 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Уақыт балансы — Live Timer, Time Matrix & Gamification</title>
+  <meta name="description" content="Смартфон уақытын минутпен жоспарла, Эйзенхауэр-Парето матрицасымен талда, медалдар жина және нақты уақытта таймермен бақыла. 7-сыныптың математикалық жобасы.">
+  <meta name="theme-color" content="#152143">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Уақыт балансы">
+  <link rel="manifest" href="data:application/manifest+json,{
+    %22name%22: %22Уақыт балансы%22,
+    %22short_name%22: %22Уақыт балансы%22,
+    %22start_url%22: %22.%22,
+    %22display%22: %22standalone%22,
+    %22background_color%22: %22%23f5f7fc%22,
+    %22theme_color%22: %22%23152143%22,
+    %22icons%22: [{%22src%22: %22data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23152143'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%235eead4' stroke-width='3'/%3E%3Cpath d='M16 9v7l5 3' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E%22, %22sizes%22: %22192x192 512x512%22, %22type%22: %22image/svg+xml%22}]
+  }">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23152143'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%235eead4' stroke-width='3'/%3E%3Cpath d='M16 9v7l5 3' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <style>
+    :root{color-scheme:light;--ink:#152143;--muted:#5e6b82;--blue:#4055ed;--line:#e1e6f1;--bg:#f5f7fc;--mint:#5eead4;--radius:22px;font-family:Inter,"Segoe UI",Arial,sans-serif;font-synthesis:none}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:24px}
+    body{margin:0;background:var(--bg);color:var(--ink);font-size:1rem;line-height:1.5}
+    button,input,textarea,select{font:inherit}
+    button,a,input,summary,textarea{-webkit-tap-highlight-color:transparent}
+    button{cursor:pointer}
+    button:disabled{cursor:not-allowed;opacity:.65}
+    a{color:inherit;text-decoration:none}
+    h1,h2,h3,p{margin:0}
+    h1,h2,h3{line-height:1.18}
+    h1{font-size:clamp(2rem,3.1vw,2.75rem);font-weight:750;letter-spacing:-.035em}
+    h2{font-size:1.5rem;letter-spacing:-.025em}
+    h3{font-size:1.125rem}
+    a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #7485ff;outline-offset:4px}
+    .skip{position:absolute;left:16px;top:-80px;z-index:10;padding:12px 20px;background:var(--ink);color:white}
+    .skip:focus{top:12px}
+    .header{max-width:1280px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:86px;padding:14px 40px;border-bottom:1px solid var(--line)}
+    .brand{display:flex;align-items:center;gap:12px;font-size:1.25rem;letter-spacing:-.035em;white-space:nowrap}
+    .brand strong{font-weight:750}
+    .brand-icon{display:grid;place-items:center;height:40px;width:40px;background:var(--ink);border-radius:12px}
+    .brand-icon svg{width:32px;fill:none;stroke:var(--mint);stroke-width:2.6;stroke-linecap:round}
+    .brand-icon path{stroke:#fff}
+    .header nav{display:flex;gap:20px;font-size:.875rem;font-weight:600}
+    .header nav a:hover{color:var(--blue)}
+    .grade{font-size:.875rem;color:var(--muted);white-space:nowrap}
+    main{max-width:1280px;margin:auto;padding:35px 40px 60px}
+    .page-heading{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:27px}
+    .eyebrow{font-size:.75rem;font-weight:750;letter-spacing:.1em;color:var(--blue);margin-bottom:10px}
+    .intro{margin-top:13px;max-width:660px;color:var(--muted);font-size:1rem}
+    .model-tag{font-size:.875rem;border:1px solid #d7deee;border-radius:8px;padding:9px 13px;white-space:nowrap;color:#4c5a78;display:flex;align-items:center;gap:9px}
+    .model-tag>span{color:var(--blue);font-size:1.2rem}
+    .workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:24px;align-items:start}
+    .card{background:white;border:1px solid var(--line);border-radius:var(--radius)}
+    .settings{padding:25px 27px}
+    .card-heading{display:flex;align-items:baseline;justify-content:space-between;gap:15px;margin-bottom:20px}
+    .card-heading h2{font-size:1.25rem}
+    .unit-note{font-size:.75rem;color:var(--muted);text-align:right}
+    .day-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:5px;background:#f0f3fa;border-radius:11px;margin-bottom:21px}
+    .day-tabs button{border:0;border-radius:7px;background:transparent;padding:11px 7px;font-size:.875rem;color:var(--muted);font-weight:650}
+    .day-tabs button[aria-selected=true]{background:white;color:var(--ink);box-shadow:0 1px 5px #24345517}
+    .day-tabs span{font-size:.75rem;font-weight:400;margin-left:7px;color:var(--muted)}
+    .field label{font-size:.875rem;font-weight:600;display:flex;align-items:center;gap:6px;margin-bottom:7px}
+    .symbol{display:inline-grid;place-items:center;flex:none;font-size:.75rem;background:#f0f2ff;color:#5263d4;width:21px;height:21px;border-radius:5px;font-weight:700}
+    .number-wrap{position:relative}
+    .number-wrap span{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.875rem;pointer-events:none}
+    input[type=number], textarea{width:100%;padding:10px 13px;background:white;border:1px solid #d8dfed;border-radius:8px;color:var(--ink);line-height:1.4;font-weight:600}
+    input[type=number]{appearance:textfield;-moz-appearance:textfield;padding-right:45px;min-height:44px}
+    input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+    input[aria-invalid=true]{border-color:#db4264;background:#fff7f8}
+    .budget-field{position:relative;background:#f3f5ff;padding:14px;border:1px solid #e0e5ff;border-radius:12px;display:grid;grid-template-columns:1fr 122px;gap:6px 16px;align-items:center;margin-bottom:17px}
+    .budget-field label{margin:0}
+    .budget-field input{font-size:1.25rem;background:white;min-height:46px}
+    .budget-field p{font-size:.75rem;grid-column:1/-1;color:var(--muted);line-height:1.45}
+    .field-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:end;margin-bottom:17px}
+    .field-row>p{font-size:.75rem;color:var(--muted);padding-bottom:7px;line-height:1.5}
+    .two-fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .leisure-fields{margin-top:19px;padding-top:17px;border-top:1px solid var(--line);display:grid;gap:17px}
+    .slider-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .slider-heading label{font-size:.875rem;font-weight:600;display:flex;align-items:center;gap:7px}
+    .color-dot{height:8px;width:8px;display:inline-block;flex:none;border-radius:50%}
+    .video-dot{background:#e7a71c}
+    .game-dot{background:#ec62a7}
+    .field-letter{font-weight:400;font-size:.75rem;color:var(--muted);margin-left:3px}
+    .number-wrap.small{width:90px}
+    .small input{padding:6px 31px 6px 9px;min-height:35px;font-size:.875rem}
+    .small span{right:9px;font-size:.75rem}
+    input[type=range]{width:100%;height:5px;margin:16px 0 8px;accent-color:var(--blue);cursor:pointer;display:block}
+    .range-labels{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted)}
+    .conditions{border-top:1px solid var(--line);margin-top:19px;padding-top:14px}
+    .conditions summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px;font-size:.875rem;font-weight:600;align-items:center}
+    .conditions summary::-webkit-details-marker{display:none}
+    .conditions summary span{font-size:1.25rem;color:var(--muted);line-height:1}
+    .conditions[open] summary span{transform:rotate(45deg)}
+    .condition-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:16px}
+    .condition-grid label{font-size:.8125rem}
+    .condition-grid input{padding:10px 12px}
+    .conditions p{color:var(--muted);font-size:.8125rem;margin-top:13px}
+    .optimize{width:100%;border:0;background:var(--blue);color:white;min-height:48px;padding:12px;border-radius:9px;font-size:.875rem;font-weight:650;margin-top:19px;transition:background .2s}
+    .optimize:hover{background:#3043cf}
+    .settings-footer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;min-height:20px;margin-top:13px}
+    .text-button{font-size:.75rem;color:var(--muted);border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px}
+    .settings-footer [role=status]{font-size:.75rem;color:var(--blue)}
+    .persistence-note{font-size:.8125rem;color:#5e6b82;margin-top:13px;line-height:1.6}
+    
+    /* Live Timer & Notification Widget Styles */
+    .timer-card{margin-top:24px;background:linear-gradient(135deg, #152143 0%, #1e3066 100%);color:white;padding:24px;border-radius:var(--radius);border:1px solid #2a3d77}
+    .timer-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+    .timer-header h3{font-size:1.15rem;display:flex;align-items:center;gap:8px}
+    .timer-display{font-size:clamp(2.5rem,5vw,3.5rem);font-weight:750;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--mint);text-align:center;margin:16px 0}
+    .timer-controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px}
+    .timer-btn{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:white;padding:10px;border-radius:8px;font-weight:600;font-size:.875rem;transition:background .2s}
+    .timer-btn:hover{background:rgba(255,255,255,0.2)}
+    .timer-btn.primary{background:var(--blue);border-color:var(--blue)}
+    .timer-btn.primary:hover{background:#3043cf}
+    .notify-btn-box{margin-top:14px;padding-top:14px;border-top:1px dashed rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.8rem;color:#bdc8e0}
+    .notify-toggle-btn{background:#5eead4;color:#152143;border:none;padding:6px 12px;border-radius:6px;font-weight:700;font-size:.78rem;cursor:pointer}
+    .notify-toggle-btn.granted{background:#10b981;color:white}
+
+    .results{background:var(--ink);color:#fff;border-radius:var(--radius);padding:28px 29px;border:1px solid var(--ink);min-height:688px}
+    .result-top{display:flex;align-items:start;justify-content:space-between;gap:14px}
+    .results .eyebrow{color:#a3afff;font-size:.75rem;margin-bottom:8px}
+    .results h2{font-size:1.25rem}
+    .status-badge{color:var(--mint);background:#5eead417;border:1px solid #5eead438;padding:6px 9px;font-size:.75rem;border-radius:7px;white-space:nowrap;margin-top:5px}
+    .status-badge.warning{color:#fcd34d;border-color:#fcd34d50;background:#fcd34d13}
+    .status-badge.error{color:#ff9ab0;border-color:#ff9ab045;background:#ff9ab013}
+    .result-visual{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:18px;margin:26px 0}
+    .donut-wrap{position:relative;width:100%;max-width:254px;margin:auto}
+    .donut-wrap svg{display:block;width:100%;height:auto}
+    .donut-base{fill:none;stroke:#ffffff10;stroke-width:16}
+    .donut-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+    .donut-label>span:first-child{font-size:clamp(2.75rem,4vw,4rem);font-weight:700;letter-spacing:-.05em;line-height:1.15;color:var(--mint)}
+    .donut-label>span:last-child{font-size:.75rem;max-width:110px;text-align:center;line-height:1.4;color:#bdc8e0;margin-top:5px}
+    .results.has-error .donut-label>span:first-child{color:#ff9ab0}
+    .legend{display:grid;gap:13px}
+    .legend>div{display:grid;grid-template-columns:8px 1fr auto;gap:9px;align-items:center;font-size:.8125rem;color:#d1daee}
+    .legend i{width:8px;height:8px;border-radius:2px;background:var(--c)}
+    .legend strong{font-weight:600;font-variant-numeric:tabular-nums;color:white}
+    .legend-free span,.legend-free strong{color:var(--mint)}
+    .result-metrics{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #ffffff17;border-bottom:1px solid #ffffff17;padding:20px 0;margin-bottom:23px;gap:23px}
+    .result-metrics>div{display:flex;flex-direction:column;gap:6px}
+    .result-metrics>div+div{padding-left:25px;border-left:1px solid #ffffff17}
+    .result-metrics>div>span{font-size:.8125rem;color:#bac5dd}
+    .result-metrics strong{font-size:2rem;font-weight:650;line-height:1.3;letter-spacing:-.025em}
+    .result-metrics b{font-weight:inherit}
+    .result-metrics small{font-size:.875rem;font-weight:400;color:#c0c9df;letter-spacing:0}
+    .result-insight{display:flex;gap:13px;align-items:start;background:#ffffff06;border-radius:11px;padding:15px;border:1px solid #ffffff10}
+    .insight-mark{display:grid;place-items:center;width:23px;height:23px;border-radius:6px;flex:none;background:#5eead41c;color:var(--mint);font-size:.875rem}
+    .result-insight strong{font-size:.875rem;font-weight:600}
+    .result-insight p{font-size:.8125rem;color:#bac5dd;margin-top:5px;line-height:1.6}
+    .formula-strip{padding:19px 0 0;display:flex;flex-wrap:wrap;gap:7px 13px;justify-content:space-between;align-items:center;font-size:.875rem;font-variant-numeric:tabular-nums}
+    .formula-caption{color:#98a8c8;font-size:.75rem}
+    .result-note{color:#99a9c9;font-size:.75rem;margin-top:12px;line-height:1.6}
+
+    /* Weekly Daily Planner Tracker */
+    .daily-tracker-section{margin-top:54px}
+    .days-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(160px, 1fr));gap:14px;margin-top:20px}
+    .day-card{background:white;border-radius:18px;padding:16px;border:2px solid var(--line);transition:all .2s ease;cursor:pointer;position:relative;display:flex;flex-direction:column;justify-space:between;min-height:170px}
+    .day-card:hover{transform:translateY(-3px);box-shadow:0 10px 20px rgba(0,0,0,0.06)}
+    .day-card.active{border-color:var(--blue);background:#f8fafc}
+    .day-card.saved{border-color:#86efac;background:#f0fdf4}
+    .day-card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+    .day-name{font-weight:750;font-size:1.05rem;color:var(--ink)}
+    .day-badge{font-size:.68rem;padding:3px 8px;border-radius:8px;font-weight:700}
+    .badge-school{background:#e0e7ff;color:#3730a3}
+    .badge-weekend{background:#fef3c7;color:#92400e}
+    .day-stat{margin:8px 0}
+    .day-stat-label{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+    .day-stat-val{font-size:1.35rem;font-weight:800;color:var(--ink);line-height:1.2}
+    .day-card-footer{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px dashed #cbd5e1;font-size:.75rem;color:var(--muted)}
+    .save-day-btn{width:100%;background:var(--blue);color:white;border:none;padding:8px;border-radius:8px;font-size:.78rem;font-weight:700;margin-top:10px;cursor:pointer;transition:background .2s}
+    .save-day-btn:hover{background:#3043cf}
+
+    /* Gamification / Badges Section */
+    .badges-section{margin-top:36px;padding:24px;background:white;border-radius:var(--radius);border:1px solid var(--line)}
+    .badges-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:16px;margin-top:16px}
+    .badge-card{display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;background:#f8fafc;border:1px solid #e2e8f0;transition:all .2s ease}
+    .badge-card.unlocked{background:linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);border-color:#86efac;box-shadow:0 4px 12px rgba(34, 197, 94, 0.1)}
+    .badge-icon{font-size:2rem;width:52px;height:52px;display:grid;place-items:center;border-radius:12px;background:#e2e8f0;flex:none;filter:grayscale(1);opacity:0.5;transition:all .2s}
+    .badge-card.unlocked .badge-icon{filter:none;opacity:1;background:white;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+    .badge-info h4{font-size:.95rem;font-weight:700;margin-bottom:3px;color:var(--ink)}
+    .badge-info p{font-size:.75rem;color:var(--muted);line-height:1.3}
+    .badge-status{display:inline-block;margin-top:6px;font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:10px;background:#cbd5e1;color:#475569}
+    .badge-card.unlocked .badge-status{background:#22c55e;color:white}
+
+    /* Eisenhower & Pareto Matrix Section */
+    .matrix-section{margin-top:54px}
+    .matrix-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+    .matrix-box{background:white;border-radius:16px;padding:20px;border:1px solid var(--line);position:relative;display:flex;flex-direction:column;justify-space:between}
+    .matrix-box.q1{border-top:4px solid #ef4444}
+    .matrix-box.q2{border-top:4px solid #3b82f6}
+    .matrix-box.q3{border-top:4px solid #f59e0b}
+    .matrix-box.q4{border-top:4px solid #94a3b8}
+    .matrix-tag{font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px;display:block}
+    .q1 .matrix-tag{color:#ef4444}
+    .q2 .matrix-tag{color:#3b82f6}
+    .q3 .matrix-tag{color:#f59e0b}
+    .q4 .matrix-tag{color:#64748b}
+    .matrix-box h3{font-size:1.05rem;margin-bottom:8px}
+    .matrix-mins{font-size:1.5rem;font-weight:750;color:var(--ink);margin:10px 0 6px}
+    .matrix-desc{font-size:.8rem;color:var(--muted);line-height:1.4}
+    .pareto-card{background:linear-gradient(135deg, #1e293b 0%, #0f172a 100%);color:white;padding:26px;border-radius:var(--radius);margin-top:20px;border:1px solid #334155}
+    .pareto-header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+    .pareto-title{font-size:1.15rem;font-weight:700;display:flex;align-items:center;gap:8px}
+    .pareto-score-badge{background:var(--mint);color:#0f172a;font-weight:800;padding:6px 14px;border-radius:20px;font-size:.9rem}
+    .pareto-advice{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:16px;margin-top:14px;font-size:.875rem;line-height:1.6;color:#cbd5e1}
+    
+    /* Notes & Research Module Styles */
+    .notes-section{margin-top:54px}
+    .notes-grid{display:grid;grid-template-columns:1fr;gap:24px}
+    .note-card{background:white;padding:25px;border-radius:var(--radius);border:1px solid var(--line)}
+    .notes-list{display:grid;gap:12px;margin-top:18px;max-height:360px;overflow-y:auto;padding-right:4px}
+    .note-item{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;position:relative}
+    .note-item-header{display:flex;justify-content:space-between;align-items:center;font-size:.75rem;color:var(--muted)}
+    .note-tag{background:#e0e7ff;color:#3730a3;padding:2px 8px;border-radius:4px;font-weight:600}
+    .note-text{font-size:.9rem;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+    .note-del-btn{background:none;border:none;color:#ef4444;font-size:.8rem;padding:2px 6px;border-radius:4px}
+    .note-del-btn:hover{background:#fee2e2}
+    .add-note-form{display:grid;gap:12px;margin-top:16px}
+    .add-note-form textarea{min-height:90px;resize:vertical}
+
+    .week-section{margin-top:54px}
+    .section-heading{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:23px}
+    .section-heading h2{font-size:1.75rem}
+    .section-heading>p{color:var(--muted);font-size:.875rem;text-align:right}
+    .week-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:24px}
+    .week-chart{padding:24px 27px}
+    .week-chart .card-heading{margin-bottom:24px}
+    .comparison-row{margin-top:23px}
+    .comparison-row>div:first-child{display:flex;justify-content:space-between;align-items:center;font-size:.875rem;margin-bottom:9px;color:var(--muted)}
+    .comparison-row strong{font-size:1.125rem;color:var(--ink);font-weight:700}
+    .compare-track{height:22px;background:#f1f3f9;border-radius:4px;overflow:hidden}
+    .compare-track>span{display:block;height:100%;width:100%;border-radius:4px;transition:width .3s}
+    .before-bar{background:#c2cae1}
+    .after-bar{background:var(--blue);width:41.07%!important}
+    .after-bar[style]{width:var(--bar-width)!important}
+    .chart-formula{font-size:.875rem;color:var(--ink);border-top:1px solid var(--line);margin-top:26px;padding-top:16px;font-variant-numeric:tabular-nums}
+    .chart-source{font-size:.75rem;color:var(--muted);margin-top:7px}
+    .week-summary{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .week-stat{border-radius:var(--radius);padding:26px 22px;display:flex;flex-direction:column;justify-content:center;border:1px solid #dee4f4}
+    .week-stat>span{font-size:.875rem;min-height:42px;max-width:190px;line-height:1.45}
+    .week-stat strong{font-size:2.75rem;letter-spacing:-.045em;line-height:1.2;margin:18px 0 15px;font-variant-numeric:tabular-nums;font-weight:700;overflow-wrap:anywhere}
+    .week-stat small{font-size:.875rem;letter-spacing:0;font-weight:500}
+    .week-stat p{font-size:.8125rem;line-height:1.7}
+    .primary{background:#eaf0ff;color:#263d99}
+    .secondary{background:#e5f7f2;color:#0e6057}
+    .percent{display:table;margin-top:11px;background:#d8e2ff;padding:3px 8px;border-radius:5px;font-weight:600}
+    .difference-note{display:flex;align-items:center;gap:16px;margin-top:19px;padding:17px 22px;background:#edf1fa;border-radius:12px;font-size:.875rem;color:#4b5874}
+    .difference-note p{line-height:1.7}
+    .difference-note strong{color:var(--ink)}
+    .note-icon{font-size:1.5rem;color:var(--blue);font-weight:500;flex:none}
+    
+    .math-section{margin-top:51px}
+    .math-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:23px}
+    .math-card{border-top:2px solid #cbd4ec;padding:19px 1px 0}
+    .math-number{font-size:.8125rem;letter-spacing:.08em;color:#7a88aa;display:block;margin-bottom:12px}
+    .math-card h3{font-size:1rem;font-weight:650}
+    .math-equation{font-size:1.2rem;font-weight:600;letter-spacing:-.025em;color:var(--blue);margin:16px 0 12px}
+    .math-card>p:last-child{font-size:.875rem;color:var(--muted);line-height:1.8}
+    .math-footnote{display:flex;align-items:start;gap:28px;border-top:1px solid var(--line);margin-top:30px;padding-top:21px;font-size:.8125rem;line-height:1.7}
+    .math-footnote strong{min-width:225px;max-width:225px;font-weight:600}
+    .math-footnote span{color:var(--muted)}
+    footer{max-width:1200px;border-top:1px solid var(--line);margin:auto;display:flex;justify-content:space-between;gap:24px;padding:25px 0 32px;color:var(--muted);font-size:.8125rem;line-height:1.6}
+    footer>div:last-child{text-align:right}
+    footer span{display:block;font-size:.75rem;margin-top:3px}
+    .footer-brand{color:var(--ink);font-size:.875rem;font-weight:650}
+    .footer-brand span{color:var(--muted);font-weight:400}
+    section[id]{scroll-margin-top:20px}
+    
+    .app-toolbar{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:14px 18px;margin-bottom:28px;background:#eaf0ff;border:1px solid #dae3fc;border-radius:12px}
+    .app-toolbar>div{display:flex;flex-wrap:wrap;gap:6px 17px;align-items:center}
+    .app-label{font-size:.875rem;font-weight:650;color:#263d99}
+    .offline-status{font-size:.8125rem;color:#576683}
+    .offline-status.ready{color:#146953}
+    .install-button{font-size:.875rem;font-weight:650;background:white;color:#3043cf;border:1px solid #bdc9f8;border-radius:8px;min-height:42px;padding:9px 14px;white-space:nowrap}
+    .install-button:hover{background:#f7f9ff}
+    .install-dialog,.speech-dialog{width:min(740px,calc(100% - 32px));max-height:calc(100dvh - 40px);padding:29px;border:1px solid #dce3f3;border-radius:20px;color:var(--ink);background:white;overflow:auto}
+    .install-dialog::backdrop,.speech-dialog::backdrop{background:#101a37a8;backdrop-filter:blur(3px)}
+    .install-dialog-heading{display:flex;justify-content:space-between;align-items:start;gap:16px;margin-bottom:16px}
+    .install-dialog h2{font-size:1.5rem}
+    .dialog-close{flex:none;display:grid;place-items:center;border:0;border-radius:8px;width:36px;height:36px;background:#eff2fa;color:var(--ink);font-size:1.75rem;line-height:1}
+    .install-intro,.install-note{font-size:1rem;color:var(--muted);line-height:1.7}
+    .install-guides{display:grid;gap:12px;margin-top:20px}
+    .install-guides article{border:1px solid var(--line);border-radius:12px;padding:16px 20px}
+    .install-guides h3{font-size:1.125rem}
+    .install-guides ol{padding-left:21px;margin:13px 0 0;font-size:1rem;line-height:1.7;color:#4b5874}
+    .install-guides li+li{margin-top:6px}
+    .install-note{font-size:.875rem;margin-top:18px}
+    .dialog-done{margin-top:18px;font-size:1rem}
+    [hidden]{display:none!important}
+
+    @media (max-width: 960px){
+      .workspace,.week-grid,.math-grid,.notes-grid,.matrix-grid{grid-template-columns:1fr}
+      .header{padding:14px 20px}
+      main{padding:20px}
+      .header nav{display:none}
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#planner">Жоспарлаушыға өту</a>
+  <header class="header">
+    <a class="brand" href="#planner" aria-label="Уақыт балансы, жоспарлаушы">
+      <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10"/><path d="M16 9v7l5 3"/></svg></span>
+      <span>Уақыт <strong>балансы</strong></span>
+    </a>
+    <nav aria-label="Бөлімдер">
+      <a href="#planner">Жоспарлаушы</a>
+      <a href="#daily-tracker">Апталық күнделік</a>
+      <a href="#matrix-section">Тайм-Матрица (80/20)</a>
+      <a href="#badges-section">Медальдар & Деңгей</a>
+      <a href="#notes-section">Заметкалар</a>
+      <a href="#week">Есептік апта</a>
+      <a href="#math">Математикасы</a>
+    </nav>
+    <span class="grade">Математикалық жоба</span>
+  </header>
+  <main>
+    <div class="app-toolbar" aria-label="Қосымша күйі">
+      <div><span class="app-label">PWA Қосымша · Телефон мен компьютерге орнату</span><span class="offline-status ready" id="offline-status" role="status">Интернетсіз жұмыс істейді</span></div>
+      <button class="install-button" id="install-app" type="button">Құрылғыға орнату (Android / iOS)</button>
+    </div>
+    
+    <section id="planner" aria-labelledby="page-title">
+      <div class="page-heading">
+        <div><p class="eyebrow">УАҚЫТТЫҢ МАТЕМАТИКАЛЫҚ ҚҰНЫ</p><h1 id="page-title">Күніңнің балансын тап.</h1><p class="intro">Минуттарды өзгерт. Міндетті істер мен смартфонға уақыт бөліп, өзіңе қанша уақыт қалатынын көр.</p></div>
+        <span class="model-tag"><span aria-hidden="true">ƒ</span> Жобаның есептік моделі</span>
+      </div>
+      <div class="workspace">
+        <section class="settings card" aria-labelledby="settings-title">
+          <div class="card-heading"><h2 id="settings-title">Менің күн жоспарым</h2><span class="unit-note">Барлық мән — минутпен</span></div>
+          <div class="day-tabs" role="tablist" aria-label="Күн түрі">
+            <button id="school-tab" role="tab" aria-selected="true" aria-controls="day-panel" tabindex="0" data-day="school">Оқу күні <span>5 күн</span></button>
+            <button id="weekend-tab" role="tab" aria-selected="false" aria-controls="day-panel" tabindex="-1" data-day="weekend">Демалыс күні <span>2 күн</span></button>
+          </div>
+          <div id="day-panel" role="tabpanel" aria-labelledby="school-tab">
+            <div class="budget-field field"><label for="budget"><span class="symbol">B</span> Басқарылатын уақыт</label><div class="number-wrap"><input id="budget" data-key="budget" type="number" min="1" max="1440" step="1" inputmode="numeric" value="300" aria-describedby="budget-help"><span>мин</span></div><p id="budget-help">Мысалы, мектептен кейінгі 5 сағат = 300 минут.</p></div>
+            <div class="field-row"><div class="field"><label for="fixed"><span class="symbol">F</span> Міндетті істер</label><div class="number-wrap"><input id="fixed" data-key="fixed" type="number" min="0" max="1440" step="1" inputmode="numeric" value="180" aria-describedby="fixed-help"><span>мин</span></div></div><p id="fixed-help">Смартфонсыз оқу, қозғалыс, үйдегі міндеттер мен үзіліс.</p></div>
+            <div class="two-fields"><div class="field"><label for="study"><span class="symbol">E</span> Телефонмен оқу</label><div class="number-wrap"><input id="study" data-key="study" type="number" min="0" max="1440" step="1" inputmode="numeric" value="40"><span>мин</span></div></div><div class="field"><label for="communication"><span class="symbol">C</span> Қажетті байланыс</label><div class="number-wrap"><input id="communication" data-key="communication" type="number" min="0" max="1440" step="1" inputmode="numeric" value="20"><span>мин</span></div></div></div>
+            <div class="leisure-fields">
+              <div class="slider-field"><div class="slider-heading"><label for="video"><i class="color-dot video-dot" aria-hidden="true"></i> Бейне көру <span class="field-letter">V</span></label><div class="number-wrap small"><input id="video" data-key="video" type="number" min="0" max="1440" step="1" inputmode="numeric" value="15"><span>мин</span></div></div><input type="range" id="video-range" aria-label="Бейне көру минуттары" min="0" max="180" step="1" value="15" data-range="video"><div class="range-labels"><span id="video-min-label">Ең азы: 15 минут</span><span>180</span></div></div>
+              <div class="slider-field"><div class="slider-heading"><label for="game"><i class="color-dot game-dot" aria-hidden="true"></i> Ойын <span class="field-letter">G</span></label><div class="number-wrap small"><input id="game" data-key="game" type="number" min="0" max="1440" step="1" inputmode="numeric" value="15"><span>мин</span></div></div><input type="range" id="game-range" aria-label="Ойын минуттары" min="0" max="180" step="1" value="15" data-range="game"><div class="range-labels"><span id="game-min-label">Ең азы: 15 минут</span><span>180</span></div></div>
+            </div>
+            <details class="conditions"><summary>Модель шарттарын өзгерту <span aria-hidden="true">+</span></summary><div class="condition-grid"><div class="field"><label for="minVideo">Бейненің ең аз минуты</label><input id="minVideo" data-key="minVideo" type="number" min="0" max="1440" step="1" inputmode="numeric" value="15"></div><div class="field"><label for="minGame">Ойынның ең аз минуты</label><input id="minGame" data-key="minGame" type="number" min="0" max="1440" step="1" inputmode="numeric" value="15"></div><div class="field"><label for="minFree">Қалуы тиіс бос уақыт</label><input id="minFree" data-key="minFree" type="number" min="0" max="1440" step="1" inputmode="numeric" value="20"></div><div class="field"><label for="baseline">Бастапқы смартфон минуты</label><input id="baseline" data-key="baseline" type="number" min="0" max="1440" step="1" inputmode="numeric" value="240"></div></div><p>Ең аз шектер — жеке таңдауың. Жобаның сандары барлық оқушыға ортақ норма емес.</p></details>
+            <button class="optimize" id="optimize">Бос уақытты барынша көбейту</button>
+            <div class="settings-footer"><button id="reset" class="text-button">Осы күнді қалпына келтіру</button><span id="action-feedback" role="status"></span></div>
+            <p class="persistence-note" id="persistence-status" role="status">Жеке жоспар осы құрылғыда сақталады.</p>
+          </div>
+        </section>
+
+        <div style="display:flex;flex-direction:column;gap:24px;">
+          <section class="results" aria-labelledby="result-title">
+            <div class="result-top"><div><p class="eyebrow">СЕНІҢ УАҚЫТ БАЛАНСЫҢ</p><h2 id="result-title">Оқу күнінің нәтижесі</h2></div><span class="status-badge" id="status-badge">Шарттар орындалды</span></div>
+            <div class="result-visual">
+              <div class="donut-wrap"><svg id="balance-donut" viewBox="0 0 250 250" role="img" aria-label="Күндік уақыттың бөлінуі"><title id="donut-title">300 минуттың күндік бөлінуі</title><circle class="donut-base" cx="125" cy="125" r="101"/><g id="donut-segments" transform="rotate(-90 125 125)"></g></svg><div class="donut-label"><span id="free-value">30</span><span id="free-caption">өзіңе қалатын минут</span></div></div>
+              <div class="legend" id="legend"><div><i style="--c:#818cf8"></i><span>Міндетті істер</span><strong id="legend-fixed">180</strong></div><div><i style="--c:#60a5fa"></i><span>Телефонмен оқу</span><strong id="legend-study">40</strong></div><div><i style="--c:#22d3ee"></i><span>Байланыс</span><strong id="legend-communication">20</strong></div><div><i style="--c:#fbbf24"></i><span>Бейне көру</span><strong id="legend-video">15</strong></div><div><i style="--c:#f472b6"></i><span>Ойын</span><strong id="legend-game">15</strong></div><div class="legend-free"><i style="--c:#5eead4"></i><span>Қосымша бос уақыт</span><strong id="legend-free">30</strong></div></div>
+            </div>
+            <div class="result-metrics"><div><span>Смартфон уақыты</span><strong><b id="phone-value">90</b> <small>минут</small></strong><span id="phone-hours">1 сағат 30 минут</span></div><div><span>Басқарылатын уақыт</span><strong><b id="budget-value">300</b> <small>минут</small></strong><span id="budget-hours">5 сағат</span></div></div>
+            <div class="result-insight" id="insight" role="status"><span class="insight-mark" aria-hidden="true">✓</span><div><strong id="insight-title">Барлық міндетке уақыт жетеді.</strong><p id="insight-text">Оқу мен байланыс сақталды. Кемінде 20 минут қалу шарты орындалды.</p></div></div>
+            <div class="formula-strip"><span id="formula">Q = 300 − 180 − 90 = 30 минут</span><span class="formula-caption">қалған уақыт</span></div>
+            <p class="result-note" id="optimal-note">Осы шарттарда бос уақыттың ең үлкен мәні — 30 минут.</p>
+          </section>
+
+          <!-- Live Timer & Alarm Widget -->
+          <section class="timer-card" id="timer-section">
+            <div class="timer-header">
+              <h3><span>⏱️</span> Нақты уақыт трекері (Live Timer)</h3>
+              <span id="timer-mode-badge" style="font-size:.75rem;background:rgba(94,234,212,0.2);color:var(--mint);padding:4px 8px;border-radius:6px;">Телефон лимиті</span>
+            </div>
+            <p style="font-size:.875rem;color:#bac5dd;line-height:1.5;">Бұл таймер сіздің телефон қолдану уақытыңызды секундтап санап, аяқталғанда әдемі әуен беріп, хабарлама жібереді.</p>
+            <div class="timer-display" id="timer-clock">01:30:00</div>
+            <div class="timer-controls">
+              <button class="timer-btn primary" id="timer-start">Бастау</button>
+              <button class="timer-btn" id="timer-pause" disabled>Тоқтату</button>
+              <button class="timer-btn" id="timer-reset">Қалпына келтіру</button>
+            </div>
+            <div class="notify-btn-box">
+              <span>🔔 Телефонға хабарлама жіберу:</span>
+              <button class="notify-toggle-btn" id="req-notify-btn">Хабарламаны қосу</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW FEATURE: INTERACTIVE WEEKLY DAY TRACKER (7 DAYS PERSISTENT LOG) -->
+    <section class="daily-tracker-section" id="daily-tracker">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">7 КҮНДІК ЖЕКЕ КҮНДЕЛІК ЖӘНЕ САҚТАУ</p>
+          <h2>📅 Әр күннің нәтижесін сақтау (Дүйсенбі – Жексенбі)</h2>
+        </div>
+        <p>Ағымдағы күннің балансын әр апта күніне жеке сақтап, апталық динамикаңды бақыла.</p>
+      </div>
+
+      <div class="days-grid" id="days-grid">
+        <!-- Dynamically rendered day cards -->
+      </div>
+    </section>
+
+    <!-- NEW FEATURE 1: EISENHOWER & PARETO 80/20 TIME MATRIX ANALYZER -->
+    <section class="matrix-section" id="matrix-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">ЭЙЗЕНХАУЭР МАТРИЦАСЫ ЖӘНЕ ПАРЕТО (80/20) ПРИНЦИПІ</p>
+          <h2>🎯 «Тайм-Матрица Авто-Анализаторы»</h2>
+        </div>
+        <p>Уақытыңыздың 80/20 тиімділігін математикалық модель арқылы есептеңіз.</p>
+      </div>
+
+      <div class="matrix-grid">
+        <div class="matrix-box q1">
+          <div>
+            <span class="matrix-tag">1-Квадрат · Шұғыл & Маңызды</span>
+            <h3>🔥 Дағдарыстар мен Негізгі Міндеттер</h3>
+            <p class="matrix-desc">Міндетті істер мен сабақ дайындау уақыты.</p>
+          </div>
+          <div>
+            <div class="matrix-mins" id="m-q1-mins">220 мин</div>
+            <p class="matrix-desc">Дереу орындауды талап ететін негізгі уақыт.</p>
+          </div>
+        </div>
+
+        <div class="matrix-box q2">
+          <div>
+            <span class="matrix-tag">2-Квадрат · Шұғыл Емес & Маңызды</span>
+            <h3>🌱 Стратегиялық Даму & Бос Уақыт</h3>
+            <p class="matrix-desc">Жеке даму, спорт, пайдалы бос уақыт (Q) мен байланыс.</p>
+          </div>
+          <div>
+            <div class="matrix-mins" id="m-q2-mins">50 мин</div>
+            <p class="matrix-desc">Парето бойынша өмірлік табыс пен өсім осы квадратта жасалады.</p>
+          </div>
+        </div>
+
+        <div class="matrix-box q3">
+          <div>
+            <span class="matrix-tag">3-Квадрат · Шұғыл & Маңызды Емес</span>
+            <h3>🔔 Кедергілер & Маңызсыз Бұрылыстар</h3>
+            <p class="matrix-desc">Күтпеген қоңыраулар, хабарламалар мен шұғыл ескертпелер.</p>
+          </div>
+          <div>
+            <div class="matrix-mins" id="m-q3-mins">15 мин</div>
+            <p class="matrix-desc">Мүмкіндігінше азайту немесе басқаға тапсыру қажет.</p>
+          </div>
+        </div>
+
+        <div class="matrix-box q4">
+          <div>
+            <span class="matrix-tag">4-Квадрат · Шұғыл Емес & Маңызды Емес</span>
+            <h3>🗑️ Уақыт «Ұрылары» (Экран Дабылы)</h3>
+            <p class="matrix-desc">Экрандағы мақсатсыз бейнелер мен компьютерлік ойындар.</p>
+          </div>
+          <div>
+            <div class="matrix-mins" id="m-q4-mins">30 мин</div>
+            <p class="matrix-desc">Пайда бермейтін, шаршататын уақыт шығыны.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="pareto-card">
+        <div class="pareto-header">
+          <div class="pareto-title">
+            <span>📊 Парето (80/20) Математикалық Анализі:</span>
+          </div>
+          <span class="pareto-score-badge" id="pareto-score">Парето Тиімділігі: 72%</span>
+        </div>
+        <p style="font-size:.9rem;color:#94a3b8;line-height:1.5;">
+          Парето принципі бойынша, сіз жұмсаған уақыттың 20%-ы нәтиженің 80%-ын береді. Матрица бұл пропорцияны нақты минуттарыңызға сүйеніп есептейді.
+        </p>
+        <div class="pareto-advice" id="pareto-advice-text">
+          💡 <strong>Сандық кеңес:</strong> Сіз өнімді уақыттың 25%-ын маңызды істерге жұмсап отырсыз. Экран уақытын 15 минутқа азайтсаңыз, сіздің Парето тиімділігіңіз +12%-ға артады!
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW FEATURE 2: GAMIFICATION & BADGES SECTION -->
+    <section class="badges-section" id="badges-section">
+      <div class="section-heading" style="margin-bottom:12px;">
+        <div>
+          <p class="eyebrow">МОТИВАЦИЯ ЖӘНЕ ДЕҢГЕЙЛЕР SYSTEM</p>
+          <h2>🏆 «Баланс Медальдары & Деңгейлер»</h2>
+        </div>
+        <p>Жоспарыңды оңтайландырып, XP ұпайларын жинап, жаңа деңгейлерге жет!</p>
+      </div>
+
+      <!-- Level Progress Bar -->
+      <div style="background:linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);color:white;padding:20px 24px;border-radius:18px;margin-top:16px;box-shadow:0 10px 25px -5px rgba(49, 46, 129, 0.3);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:10px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span style="background:#6366f1;color:white;font-weight:800;padding:6px 14px;border-radius:12px;font-size:1.1rem;box-shadow:0 4px 12px rgba(99,102,241,0.4);" id="user-level-badge">LEVEL 1</span>
+            <div>
+              <h3 style="font-size:1.1rem;font-weight:700;" id="user-level-title">«Бастаушы Жоспарлаушы»</h3>
+              <p style="font-size:.78rem;color:#a5f3fc;margin-top:2px;">Келесі деңгейге өту үшін жоспарыңды жақсарт</p>
+            </div>
+          </div>
+          <div style="font-size:1.1rem;font-weight:750;color:#5eead4;" id="user-xp-text">150 / 300 XP</div>
+        </div>
+        <div style="height:12px;background:rgba(255,255,255,0.15);border-radius:20px;overflow:hidden;position:relative;">
+          <div id="xp-progress-bar" style="height:100%;width:50%;background:linear-gradient(90deg, #38bdf8 0%, #5eead4 100%);border-radius:20px;transition:width 0.5s ease;"></div>
+        </div>
+      </div>
+
+      <div class="badges-grid">
+        <div class="badge-card unlocked" id="badge-master">
+          <div class="badge-icon">🥇</div>
+          <div class="badge-info">
+            <h4>«Уақыт Шебері»</h4>
+            <p>Өзіңізге қалатын бос уақытты (Q) 30 минуттан асырыңыз.</p>
+            <span class="badge-status" id="badge-master-status" style="background:#22c55e;color:white;">Ашылды! 🏆 (+100 XP)</span>
+          </div>
+        </div>
+
+        <div class="badge-card unlocked" id="badge-focused">
+          <div class="badge-icon">📚</div>
+          <div class="badge-info">
+            <h4>«Зейінді Оқушы»</h4>
+            <p>Телефонмен оқу уақытын (E) ойын уақытынан (G) жоғары ұстаңыз.</p>
+            <span class="badge-status" id="badge-focused-status" style="background:#22c55e;color:white;">Ашылды! 🏆 (+100 XP)</span>
+          </div>
+        </div>
+
+        <div class="badge-card unlocked" id="badge-energy">
+          <div class="badge-icon">⚡</div>
+          <div class="badge-info">
+            <h4>«Энергия Балансы»</h4>
+            <p>Жалпы экран уақытын 90 минуттан аз немесе тең ұстаңыз.</p>
+            <span class="badge-status" id="badge-energy-status" style="background:#22c55e;color:white;">Ашылды! 🏆 (+100 XP)</span>
+          </div>
+        </div>
+
+        <div class="badge-card unlocked" id="badge-strategist">
+          <div class="badge-icon">🎯</div>
+          <div class="badge-info">
+            <h4>«Стратег»</h4>
+            <p>Парето тиімділігін 70%-дан асырыңыз.</p>
+            <span class="badge-status" id="badge-strategist-status" style="background:#22c55e;color:white;">Ашылды! 🏆 (+150 XP)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NOTES & RESEARCH ASSISTANT MODULE -->
+    <section class="notes-section" id="notes-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">ЖЕКЕ КҮНДЕЛІК ЖӘНЕ БЕЙНІЛЕУ</p>
+          <h2>📝 Жоспар Заметкалары</h2>
+        </div>
+        <p>Өз ойларыңды сақтап, күн мен уақыт бойынша талдау жаса.</p>
+      </div>
+      
+      <div class="notes-grid">
+        <div class="note-card card" style="background:linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);border:1px solid #cbd5e1;box-shadow:0 10px 30px -10px rgba(0,0,0,0.05);">
+          <div class="card-heading" style="border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:16px;">
+            <h3 style="display:flex;align-items:center;gap:8px;font-size:1.15rem;"><span style="background:#e0e7ff;padding:6px;border-radius:8px;">✏️</span> Жаңа Заметка Жазу</h3>
+            <span class="unit-note">Авто-күн белгісімен</span>
+          </div>
+          
+          <form class="add-note-form" id="note-form" style="display:grid;gap:14px;">
+            <div style="display:grid;grid-template-columns:2fr 1fr;gap:12px;">
+              <input type="text" id="note-title" placeholder="Тақырыбы (мысалы: Бүгінгі рекорд...)" style="padding:10px 14px;border-radius:10px;border:1px solid #cbd5e1;font-size:.9rem;font-weight:600;" required>
+              <select id="note-category" style="padding:10px 12px;border-radius:10px;border:1px solid #cbd5e1;font-size:.85rem;background:#fff;font-weight:600;">
+                <option value="📚 Оқу / Сабақ">📚 Оқу / Сабақ</option>
+                <option value="🎮 Ойын / Демалыс">🎮 Ойын / Демалыс</option>
+                <option value="🔬 Эксперимент">🔬 Эксперимент</option>
+                <option value="💡 Жалпы ойлар">💡 Жалпы ойлар</option>
+              </select>
+            </div>
+            <textarea id="note-input" placeholder="Заметка мазмұнын жазыңыз..." style="min-height:90px;padding:12px 14px;border-radius:10px;border:1px solid #cbd5e1;font-size:.9rem;" required></textarea>
+            <button type="submit" class="optimize" style="margin-top:0;min-height:44px;background:linear-gradient(135deg, #4055ed 0%, #2563eb 100%);border-radius:10px;font-weight:700;box-shadow:0 4px 12px rgba(37,99,235,0.25);">✨ Заметканы сақтау</button>
+          </form>
+
+          <div style="margin-top:28px;border-top:1px solid #e2e8f0;padding-top:20px;">
+            <h4 style="font-size:1rem;font-weight:700;color:var(--ink);margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+              <span>📌</span> Сақталған Заметкалар Тізімі
+            </h4>
+            <div class="notes-list" id="notes-list" style="display:grid;gap:16px;max-height:450px;overflow-y:auto;padding-right:4px;">
+              <!-- Dynamic notes load here -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="week-section" id="week" aria-labelledby="week-title">
+      <div class="section-heading"><div><p class="eyebrow">5 ОҚУ КҮНІ + 2 ДЕМАЛЫС КҮНІ</p><h2 id="week-title">Бір аптада не өзгереді?</h2></div><p>Екі күн түріне енгізген минуттарыңнан есептелетін апталық жоспар.</p></div>
+      <div class="week-grid">
+        <div class="week-chart card"><div class="card-heading"><h3>Смартфон уақыты</h3><span class="unit-note">минут / апта</span></div><div class="comparison-row"><div><span>Бастапқы үлгі</span><strong id="week-before">1680</strong></div><div class="compare-track"><span id="before-bar" class="before-bar"></span></div></div><div class="comparison-row"><div><span>Менің жоспарым</span><strong id="week-after">690</strong></div><div class="compare-track"><span id="after-bar" class="after-bar"></span></div></div><p class="chart-formula" id="week-formula">5 × 90 + 2 × 120 = 690 минут</p><p class="chart-source">Есептік салыстыру. Нақты өлшенген нәтиже емес.</p></div>
+        <div class="week-summary"><div class="week-stat primary"><span id="difference-label">Смартфоннан қысқарған уақыт</span><strong id="week-difference">990 <small>мин</small></strong><p><span id="week-duration">16 сағат 30 минут</span><span id="week-percent" class="percent">58,9% азаю</span></p></div><div class="week-stat secondary"><span>Қосымша бос уақыттың өзгерісі</span><strong id="week-free">+210 <small>мин</small></strong><p id="week-free-detail">Апталық жоспарда өзіңе 210 минут қалады.</p></div></div>
+      </div>
+      <div class="difference-note" id="difference-note"><span class="note-icon" aria-hidden="true">=</span><p id="difference-text"><strong>990 минуттың бәрі қосымша бос уақыт емес.</strong> 780 минут бастапқы уақыт тапшылығын жабады, ал 210 минут өзіңе қалады.</p></div>
+    </section>
+
+    <section class="math-section" id="math" aria-labelledby="math-title">
+      <div class="section-heading"><div><p class="eyebrow">7-СЫНЫП МАТЕМАТИКАСЫ</p><h2 id="math-title">Минуттар қалай есептеледі?</h2></div></div>
+      <div class="math-grid"><article class="math-card"><span class="math-number">01</span><h3>Смартфон минуттары</h3><p class="math-equation">T = E + C + V + G</p><p>Оқу, қажетті байланыс, бейне және ойын минуттарын қосамыз. Әр минут бір санатқа ғана кіреді.</p></article><article class="math-card"><span class="math-number">02</span><h3>Қалатын бос уақыт</h3><p class="math-equation">Q = B − F − T</p><p>Басқарылатын уақыттан міндетті істер мен смартфон минуттарын азайтамыз. Q теріс болса, уақыт жетпейді.</p></article><article class="math-card"><span class="math-number">03</span><h3>Тиімді жоспар</h3><p class="math-equation">Q → ең үлкен мән</p><p>Оқу мен байланысты сақтап, бейне мен ойынға өзің белгілеген ең аз минутты қалдырамыз. Q ең аз бос уақыттан кем болмауы керек.</p></article></div>
+      <div class="math-footnote"><strong>Мақсат — өз уақытыңа сай жоспар құру.</strong><span>300, 90 және 120 минут — жоба үлгісінің сандары. Жеке жоспар үшін өз мәндеріңді енгіз. Телефонмен оқу минуттары смартфонның жалпы уақытына кіреді.</span></div>
+    </section>
+  </main>
+
+  <dialog class="install-dialog" id="install-dialog" aria-labelledby="install-title">
+    <div class="install-dialog-heading"><div><p class="eyebrow">УАҚЫТ БАЛАНСЫ</p><h2 id="install-title">Қосымшаны телефонға орнат</h2></div><button class="dialog-close" id="close-install" type="button" aria-label="Нұсқаулықты жабу">×</button></div>
+    <p class="install-intro">Бұл қосымшаны Android пен iPhone телефондарына жеке қосымша ретінде орнатып, интернетсіз де (офлайн) толық пайдалануға болады.</p>
+    <div class="install-guides">
+      <article id="ios-guide"><h3>iPhone / iPad (iOS)</h3><ol><li>Safari браузерінде осы бетті аш.</li><li>Төменгі панельдегі <strong>«Бөлісу» (Поделиться)</strong> батырмасын бас.</li><li>Тізімнен <strong>«На экран «Домой» (На экран «Домой»)</strong> тармағын таңда.</li><li><strong>«Қосу» (Добавить)</strong> батырмасын бас. Қосымша телефон экранына шығады!</li></ol></article>
+      <article id="android-guide"><h3>Android (Chrome)</h3><ol><li>Chrome браузерінде осы бетті аш.</li><li>Жоғары оң жақ бұрыштағы <strong>⋮ (мәзір)</strong> түймесін бас.</li><li><strong>«Қосымшаны орнату»</strong> немесе <strong>«На главный экран»</strong> батырмасын таңда.</li><li>Растау түймесін басып телефонға орнат.</li></ol></article>
+    </div>
+    <p class="install-note">Жоспарларыңыз құрылғыңыздың жадында автоматты түрде сақталады.</p>
+    <button class="optimize dialog-done" id="install-done" type="button">Түсінікті</button>
+  </dialog>
+
+  <footer>
+    <div class="footer-brand">Уақыт балансы<span>«Уақыттың математикалық құны» жобасының практикалық өнімі</span></div>
+    <div>Математикалық модель<span>Дерек: тіркелген жобадағы есептік модель және енгізілген минуттар.</span></div>
+  </footer>
+
+  <script>
+    (function (root) {
+      'use strict';
+      const keys = ['budget', 'fixed', 'study', 'communication', 'video', 'game', 'minVideo', 'minGame', 'minFree', 'baseline'];
+      const defaults = {
+        school: { budget: 300, fixed: 180, study: 40, communication: 20, video: 15, game: 15, minVideo: 15, minGame: 15, minFree: 20, baseline: 240 },
+        weekend: { budget: 360, fixed: 210, study: 40, communication: 20, video: 30, game: 30, minVideo: 30, minGame: 30, minFree: 20, baseline: 240 }
+      };
+      function validate(plan) {
+        if (!plan || typeof plan !== 'object') return 'Жоспар мәндері қажет.';
+        for (const key of keys) {
+          const value = plan[key];
+          if (typeof value !== 'number' || !Number.isFinite(value) || !Number.isInteger(value) || value < 0 || value > 1440) return 'Әр мәнге 0–1440 аралығындағы бүтін минут енгізіңіз.';
+        }
+        if (plan.budget === 0) return 'Басқарылатын уақыт 0 минуттан көп болуы керек.';
+        return null;
+      }
+      function calculate(plan) {
+        const error = validate(plan);
+        if (error) return { validInput: false, error };
+        const phone = plan.study + plan.communication + plan.video + plan.game;
+        const free = plan.budget - plan.fixed - phone;
+        const requiredBudget = plan.fixed + plan.study + plan.communication + plan.minVideo + plan.minGame + plan.minFree;
+        const minimumPhone = plan.study + plan.communication + plan.minVideo + plan.minGame;
+        const maximumFree = plan.budget - plan.fixed - minimumPhone;
+        const constraints = {
+          fits: free >= 0,
+          video: plan.video >= plan.minVideo,
+          game: plan.game >= plan.minGame,
+          free: free >= plan.minFree
+        };
+        return { validInput: true, phone, free, requiredBudget, minimumPhone, maximumFree, constraints,
+          feasible: requiredBudget <= plan.budget,
+          satisfies: Object.values(constraints).every(Boolean),
+          deficit: Math.max(0, -free),
+          baselineFree: plan.budget - plan.fixed - plan.baseline,
+          difference: plan.baseline - phone };
+      }
+      function optimize(plan) {
+        const result = calculate(plan);
+        if (!result.validInput) return { ok: false, error: result.error };
+        if (!result.feasible) return { ok: false, error: 'Берілген шарттарды орындауға уақыт жеткіліксіз.', shortfall: result.requiredBudget - plan.budget, requiredBudget: result.requiredBudget };
+        const optimized = { ...plan, video: plan.minVideo, game: plan.minGame };
+        return { ok: true, plan: optimized, result: calculate(optimized) };
+      }
+      function week(profiles) {
+        const school = calculate(profiles.school), weekend = calculate(profiles.weekend);
+        if (!school.validInput || !weekend.validInput) return { validInput: false };
+        const before = 5 * profiles.school.baseline + 2 * profiles.weekend.baseline;
+        const after = 5 * school.phone + 2 * weekend.phone;
+        const difference = before - after;
+        const beforeDeficit = 5 * Math.max(0, -school.baselineFree) + 2 * Math.max(0, -weekend.baselineFree);
+        const beforeFree = 5 * Math.max(0, school.baselineFree) + 2 * Math.max(0, weekend.baselineFree);
+        const afterFree = 5 * Math.max(0, school.free) + 2 * Math.max(0, weekend.free);
+        const afterDeficit = 5 * school.deficit + 2 * weekend.deficit;
+        return { validInput: true, satisfies: school.satisfies && weekend.satisfies, before, after, difference,
+          percent: before === 0 ? null : difference / before * 100,
+          beforeDeficit, afterDeficit, beforeFree, afterFree,
+          addedFree: afterFree - beforeFree,
+          meanPhone: after / 7, school, weekend };
+      }
+      root.TimeBalance = { keys, defaults, validate, calculate, optimize, week };
+    })(globalThis);
+  </script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const { defaults, calculate, optimize, week } = window.TimeBalance;
+      const STORAGE_KEY = 'uaqyt_balansy_data_v2';
+      const DAYS_STORAGE_KEY = 'uaqyt_week_days_log_v1';
+      
+      const weekDays = [
+        { id: 'mon', name: 'Дүйсенбі', type: 'school' },
+        { id: 'tue', name: 'Сейсенбі', type: 'school' },
+        { id: 'wed', name: 'Сәрсенбі', type: 'school' },
+        { id: 'thu', name: 'Бейсенбі', type: 'school' },
+        { id: 'fri', name: 'Жұма', type: 'school' },
+        { id: 'sat', name: 'Сенбі', type: 'weekend' },
+        { id: 'sun', name: 'Жексенбі', type: 'weekend' }
+      ];
+
+      let state = {
+        activeTab: 'school',
+        plans: JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(defaults)),
+        savedDays: JSON.parse(localStorage.getItem(DAYS_STORAGE_KEY)) || {},
+        notes: JSON.parse(localStorage.getItem('uaqyt_notes_v2')) || [
+          { 
+            id: 1, 
+            title: 'Бастапқы бақылау',
+            category: '📚 Оқу / Сабақ', 
+            text: 'Күнделікті 40 мин телефонмен оқу – үй тапсырмасын орындауға толық жетеді. Эйзенхауэр матрицасы өте ыңғайлы.', 
+            date: '26 қазан 2026 ж., 15:30' 
+          }
+        ]
+      };
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.plans));
+        localStorage.setItem(DAYS_STORAGE_KEY, JSON.stringify(state.savedDays));
+        localStorage.setItem('uaqyt_notes_v2', JSON.stringify(state.notes));
+      }
+
+      // Notification setup
+      const reqNotifyBtn = document.getElementById('req-notify-btn');
+      function checkNotificationPermission() {
+        if (!('Notification' in window)) {
+          reqNotifyBtn.textContent = 'Хабарлама қолдау таппайды';
+          reqNotifyBtn.disabled = true;
+          return;
+        }
+        if (Notification.permission === 'granted') {
+          reqNotifyBtn.textContent = '✅ Хабарламалар қосулы';
+          reqNotifyBtn.classList.add('granted');
+        } else if (Notification.permission === 'denied') {
+          reqNotifyBtn.textContent = '❌ Рұқсат берілмеген';
+        }
+      }
+
+      reqNotifyBtn.addEventListener('click', () => {
+        if ('Notification' in window) {
+          Notification.requestPermission().then(permission => {
+            checkNotificationPermission();
+            if (permission === 'granted') {
+              new Notification('Уақыт балансы ⏱️', {
+                body: 'Сәтті қосылды! Таймер аяқталғанда сізге хабарлама келеді.',
+                icon: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"%3E%3Crect width="32" height="32" rx="8" fill="%23152143"/%3E%3Ccircle cx="16" cy="16" r="10" fill="none" stroke="%235eead4" stroke-width="3"/%3E%3Cpath d="M16 9v7l5 3" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"/%3E%3C/svg%3E'
+              });
+            }
+          });
+        }
+      });
+
+      checkNotificationPermission();
+
+      // Sound Alarm Generator (Beautiful Chime Tone)
+      function playHarmonicAlarm() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          
+          const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6 (Beautiful Arpeggio Chime)
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.18);
+            
+            gain.gain.setValueAtTime(0, ctx.currentTime + idx * 0.18);
+            gain.gain.linearRampToValueAtTime(0.3, ctx.currentTime + idx * 0.18 + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.18 + 1.2);
+            
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            
+            osc.start(ctx.currentTime + idx * 0.18);
+            osc.stop(ctx.currentTime + idx * 0.18 + 1.3);
+          });
+        } catch(e) {
+          console.error("Audio trigger error:", e);
+        }
+      }
+
+      function sendTimerEndNotification() {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification('Уақыт бітті! ⏰', {
+            body: 'Смартфонға бөлінген уақыт лимиті аяқталды! Экранды жауып, тынығып алыңыз.',
+            requireInteraction: true
+          });
+        }
+      }
+
+      // UI Element bindings
+      const inputs = document.querySelectorAll('input[data-key]');
+      const ranges = document.querySelectorAll('input[data-range]');
+      const tabBtns = document.querySelectorAll('.day-tabs button');
+
+      function renderWeekDaysTracker() {
+        const grid = document.getElementById('days-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        const curPlan = state.plans[state.activeTab];
+        const curRes = calculate(curPlan);
+
+        weekDays.forEach(d => {
+          const savedData = state.savedDays[d.id];
+          const isSaved = Boolean(savedData);
+          const card = document.createElement('div');
+          card.className = `day-card ${isSaved ? 'saved' : ''}`;
+          
+          const phoneMins = isSaved ? savedData.phone : curRes.phone;
+          const freeMins = isSaved ? savedData.free : Math.max(0, curRes.free);
+          const badgeText = d.type === 'school' ? 'Оқу күні' : 'Демалыс';
+          const badgeClass = d.type === 'school' ? 'badge-school' : 'badge-weekend';
+
+          card.innerHTML = `
+            <div>
+              <div class="day-card-header">
+                <span class="day-name">${d.name}</span>
+                <span class="day-badge ${badgeClass}">${badgeText}</span>
+              </div>
+              <div class="day-stat">
+                <div class="day-stat-label">Смартфон:</div>
+                <div class="day-stat-val">${phoneMins} мин</div>
+              </div>
+              <div class="day-stat">
+                <div class="day-stat-label">Бос уақыт (Q):</div>
+                <div class="day-stat-val" style="color:var(--blue);">${freeMins} мин</div>
+              </div>
+            </div>
+            <div>
+              <div class="day-card-footer">
+                <span>Күйі:</span>
+                <strong>${isSaved ? '✅ Сақталды' : '⏳ Жоспарланады'}</strong>
+              </div>
+              <button class="save-day-btn" data-dayid="${d.id}">
+                ${isSaved ? '🔄 Жаңарту' : '💾 Осы күнді сақтау'}
+              </button>
+            </div>
+          `;
+
+          grid.appendChild(card);
+        });
+
+        document.querySelectorAll('.save-day-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const dayId = e.target.dataset.dayid;
+            const currentPlan = state.plans[state.activeTab];
+            const currentRes = calculate(currentPlan);
+
+            state.savedDays[dayId] = {
+              phone: currentRes.phone,
+              free: Math.max(0, currentRes.free),
+              budget: currentPlan.budget,
+              date: new Date().toLocaleDateString('kk-KZ')
+            };
+
+            saveState();
+            renderWeekDaysTracker();
+          });
+        });
+      }
+
+      function updateUI() {
+        const curPlan = state.plans[state.activeTab];
+        const res = calculate(curPlan);
+        const weekRes = week(state.plans);
+
+        // Fill Form Inputs
+        inputs.forEach(input => {
+          const key = input.dataset.key;
+          if (curPlan[key] !== undefined) {
+            input.value = curPlan[key];
+          }
+        });
+
+        // Fill Range Sliders
+        ranges.forEach(range => {
+          const key = range.dataset.range;
+          if (curPlan[key] !== undefined) {
+            range.value = curPlan[key];
+          }
+        });
+
+        // Update Labels & Calculated values
+        if (res.validInput) {
+          document.getElementById('free-value').textContent = Math.max(0, res.free);
+          document.getElementById('phone-value').textContent = res.phone;
+          document.getElementById('budget-value').textContent = curPlan.budget;
+          
+          document.getElementById('legend-fixed').textContent = curPlan.fixed;
+          document.getElementById('legend-study').textContent = curPlan.study;
+          document.getElementById('legend-communication').textContent = curPlan.communication;
+          document.getElementById('legend-video').textContent = curPlan.video;
+          document.getElementById('legend-game').textContent = curPlan.game;
+          document.getElementById('legend-free').textContent = Math.max(0, res.free);
+
+          document.getElementById('formula').textContent = `Q = ${curPlan.budget} − ${curPlan.fixed} − ${res.phone} = ${res.free} минут`;
+
+          // Format Hours
+          const h = Math.floor(res.phone / 60);
+          const m = res.phone % 60;
+          document.getElementById('phone-hours').textContent = `${h} сағат ${m} минут`;
+
+          // Status Badge
+          const badge = document.getElementById('status-badge');
+          if (res.satisfies) {
+            badge.textContent = 'Шарттар орындалды';
+            badge.className = 'status-badge';
+          } else {
+            badge.textContent = 'Уақыт тапшылығы бар';
+            badge.className = 'status-badge error';
+          }
+
+          // Donut Render
+          renderDonut(curPlan, res);
+
+          // Update Time Matrix & Badges & Daily Tracker
+          updateMatrixAndPareto(curPlan, res);
+          updateGamificationBadges(curPlan, res);
+          renderWeekDaysTracker();
+        }
+
+        // Render Week Data
+        if (weekRes.validInput) {
+          document.getElementById('week-before').textContent = weekRes.before;
+          document.getElementById('week-after').textContent = weekRes.after;
+          document.getElementById('week-difference').innerHTML = `${weekRes.difference} <small>мин</small>`;
+          document.getElementById('week-percent').textContent = `${weekRes.percent ? weekRes.percent.toFixed(1) : 0}% азаю`;
+          document.getElementById('week-free').textContent = `+${weekRes.addedFree} мин`;
+
+          const bar = document.getElementById('after-bar');
+          const percent = (weekRes.after / (weekRes.before || 1)) * 100;
+          bar.style.setProperty('--bar-width', `${percent}%`);
+        }
+
+        renderNotes();
+        saveState();
+      }
+
+      function renderDonut(p, r) {
+        const total = p.budget;
+        if (!total) return;
+        const slices = [
+          { val: p.fixed, color: '#818cf8' },
+          { val: p.study, color: '#60a5fa' },
+          { val: p.communication, color: '#22d3ee' },
+          { val: p.video, color: '#fbbf24' },
+          { val: p.game, color: '#f472b6' },
+          { val: Math.max(0, r.free), color: '#5eead4' }
+        ];
+
+        const container = document.getElementById('donut-segments');
+        container.innerHTML = '';
+        let accum = 0;
+        const circumference = 2 * Math.PI * 101;
+
+        slices.forEach(s => {
+          if (s.val <= 0) return;
+          const strokeDash = (s.val / total) * circumference;
+          const strokeOffset = circumference - (accum / total) * circumference;
+          
+          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          circle.setAttribute('cx', '125');
+          circle.setAttribute('cy', '125');
+          circle.setAttribute('r', '101');
+          circle.setAttribute('fill', 'none');
+          circle.setAttribute('stroke', s.color);
+          circle.setAttribute('stroke-width', '16');
+          circle.setAttribute('stroke-dasharray', `${strokeDash} ${circumference}`);
+          circle.setAttribute('stroke-dashoffset', strokeOffset);
+          
+          container.appendChild(circle);
+          accum += s.val;
+        });
+      }
+
+      // EISENHOWER & PARETO 80/20 LOGIC
+      function updateMatrixAndPareto(p, r) {
+        const q1 = p.fixed + p.study;
+        const q2 = Math.max(0, r.free) + p.communication;
+        const q3 = Math.round(p.video * 0.3);
+        const q4 = Math.round(p.video * 0.7 + p.game);
+
+        document.getElementById('m-q1-mins').textContent = `${q1} мин`;
+        document.getElementById('m-q2-mins').textContent = `${q2} мин`;
+        document.getElementById('m-q3-mins').textContent = `${q3} мин`;
+        document.getElementById('m-q4-mins').textContent = `${q4} мин`;
+
+        const productiveMins = q1 + q2;
+        const totalBudget = p.budget || 1;
+        const paretoRatio = Math.round((productiveMins / totalBudget) * 100);
+        const wasteMins = q3 + q4;
+
+        document.getElementById('pareto-score').textContent = `Парето Тиімділігі: ${paretoRatio}%`;
+
+        let adviceHtml = '';
+        if (wasteMins > 0) {
+          const possibleGain = Math.round((15 / totalBudget) * 100);
+          adviceHtml = `💡 <strong>Сандық кеңес:</strong> Сіз пайдалы уақыттың <strong>${paretoRatio}%</strong>-ын өнімді істерге жұмсап отырсыз. Егер экран уақытын (бейне/ойын) 15 минутқа азайтсаңыз, Парето тиімділігіңіз <strong>+${possibleGain}%</strong>-ға артады!`;
+        } else {
+          adviceHtml = `🌟 <strong>Тамаша нәтиже!</strong> Сіздің уақыт тиімділігіңіз <strong>${paretoRatio}%</strong>. Бос уақытыңыз даму мен демалысқа толық жетеді!`;
+        }
+
+        document.getElementById('pareto-advice-text').innerHTML = adviceHtml;
+      }
+
+      // GAMIFICATION & BADGES LOGIC WITH LEVELS
+      function updateGamificationBadges(p, r) {
+        let totalXP = 50; // Base XP
+
+        // Badge 1: Time Master (Free time Q > 30 mins)
+        const bMaster = document.getElementById('badge-master');
+        const bMasterStatus = document.getElementById('badge-master-status');
+        if (r.free >= 30) {
+          bMaster.classList.add('unlocked');
+          bMasterStatus.textContent = 'Ашылды! 🏆 (+100 XP)';
+          bMasterStatus.style.background = '#22c55e';
+          bMasterStatus.style.color = 'white';
+          totalXP += 100;
+        } else {
+          bMaster.classList.remove('unlocked');
+          bMasterStatus.textContent = 'Құлыптаулы';
+          bMasterStatus.style.background = '#cbd5e1';
+          bMasterStatus.style.color = '#475569';
+        }
+
+        // Badge 2: Focused Student (Study E > Game G)
+        const bFocused = document.getElementById('badge-focused');
+        const bFocusedStatus = document.getElementById('badge-focused-status');
+        if (p.study > p.game && p.study > 0) {
+          bFocused.classList.add('unlocked');
+          bFocusedStatus.textContent = 'Ашылды! 🏆 (+100 XP)';
+          bFocusedStatus.style.background = '#22c55e';
+          bFocusedStatus.style.color = 'white';
+          totalXP += 100;
+        } else {
+          bFocused.classList.remove('unlocked');
+          bFocusedStatus.textContent = 'Құлыптаулы';
+          bFocusedStatus.style.background = '#cbd5e1';
+          bFocusedStatus.style.color = '#475569';
+        }
+
+        // Badge 3: Energy Balance (Total screen time <= 90 mins)
+        const bEnergy = document.getElementById('badge-energy');
+        const bEnergyStatus = document.getElementById('badge-energy-status');
+        if (r.phone <= 90 && r.phone > 0) {
+          bEnergy.classList.add('unlocked');
+          bEnergyStatus.textContent = 'Ашылды! 🏆 (+100 XP)';
+          bEnergyStatus.style.background = '#22c55e';
+          bEnergyStatus.style.color = 'white';
+          totalXP += 100;
+        } else {
+          bEnergy.classList.remove('unlocked');
+          bEnergyStatus.textContent = 'Құлыптаулы';
+          bEnergyStatus.style.background = '#cbd5e1';
+          bEnergyStatus.style.color = '#475569';
+        }
+
+        // Badge 4: Strategist (Pareto ratio >= 70%)
+        const productiveMins = (p.fixed + p.study) + (Math.max(0, r.free) + p.communication);
+        const paretoRatio = Math.round((productiveMins / (p.budget || 1)) * 100);
+        const bStrategist = document.getElementById('badge-strategist');
+        const bStrategistStatus = document.getElementById('badge-strategist-status');
+        if (paretoRatio >= 70) {
+          bStrategist.classList.add('unlocked');
+          bStrategistStatus.textContent = 'Ашылды! 🏆 (+150 XP)';
+          bStrategistStatus.style.background = '#22c55e';
+          bStrategistStatus.style.color = 'white';
+          totalXP += 150;
+        } else {
+          bStrategist.classList.remove('unlocked');
+          bStrategistStatus.textContent = 'Құлыптаулы';
+          bStrategistStatus.style.background = '#cbd5e1';
+          bStrategistStatus.style.color = '#475569';
+        }
+
+        // Calculate Level system
+        let level = 1;
+        let title = 'Бастаушы Жоспарлаушы';
+        let maxXP = 150;
+
+        if (totalXP >= 450) {
+          level = 5;
+          title = '👑 Уақыт Гроссмейстері';
+          maxXP = 450;
+        } else if (totalXP >= 300) {
+          level = 4;
+          title = '🌟 Уақыт Мастері';
+          maxXP = 450;
+        } else if (totalXP >= 200) {
+          level = 3;
+          title = '⚡ Стратег';
+          maxXP = 300;
+        } else if (totalXP >= 100) {
+          level = 2;
+          title = '🎯 Ізденуші Жоспарлаушы';
+          maxXP = 200;
+        }
+
+        document.getElementById('user-level-badge').textContent = `LEVEL ${level}`;
+        document.getElementById('user-level-title').textContent = `«${title}»`;
+        document.getElementById('user-xp-text').textContent = `${totalXP} / ${maxXP} XP`;
+        
+        const progressPercent = Math.min(100, (totalXP / maxXP) * 100);
+        document.getElementById('xp-progress-bar').style.width = `${progressPercent}%`;
+      }
+
+      // BEAUTIFUL NOTES RENDERING WITH DATE & TIME
+      function renderNotes() {
+        const list = document.getElementById('notes-list');
+        list.innerHTML = '';
+
+        if (state.notes.length === 0) {
+          list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--muted);font-size:.9rem;">Әзірше заметкалар жоқ. Жоғарыдағы форма арқылы жаңасын қосыңыз.</div>`;
+          return;
+        }
+
+        state.notes.forEach((note, idx) => {
+          const div = document.createElement('div');
+          div.className = 'note-item';
+          div.style.cssText = `
+            background:white;
+            border:1px solid #e2e8f0;
+            border-left:4px solid #4055ed;
+            border-radius:12px;
+            padding:16px 18px;
+            box-shadow:0 4px 12px rgba(0,0,0,0.03);
+            display:flex;
+            flex-direction:column;
+            gap:8px;
+            position:relative;
+            transition:all 0.2s ease;
+          `;
+          
+          div.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="background:#e0e7ff;color:#3730a3;padding:3px 10px;border-radius:6px;font-weight:700;font-size:.78rem;">${escapeHtml(note.category)}</span>
+                <h4 style="font-size:1rem;font-weight:750;color:var(--ink);margin:0;">${escapeHtml(note.title || 'Ескертпе')}</h4>
+              </div>
+              <button class="note-del-btn" data-idx="${idx}" style="background:#fee2e2;color:#ef4444;border:none;padding:4px 10px;border-radius:6px;font-weight:600;font-size:.75rem;cursor:pointer;">Өшіру</button>
+            </div>
+            <div style="font-size:.9rem;color:#334155;line-height:1.5;white-space:pre-wrap;word-break:break-word;margin-top:2px;">${escapeHtml(note.text)}</div>
+            <div style="font-size:.75rem;color:#94a3b8;display:flex;align-items:center;gap:4px;margin-top:4px;">
+              <span>📅</span> <span>${escapeHtml(note.date)}</span>
+            </div>
+          `;
+          list.appendChild(div);
+        });
+
+        document.querySelectorAll('.note-del-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const index = parseInt(e.target.dataset.idx, 10);
+            state.notes.splice(index, 1);
+            updateUI();
+          });
+        });
+      }
+
+      function escapeHtml(str) {
+        return str ? str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;") : '';
+      }
+
+      // Form Note Submit
+      document.getElementById('note-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('note-title').value.trim();
+        const cat = document.getElementById('note-category').value;
+        const text = document.getElementById('note-input').value.trim();
+        if (!text) return;
+
+        // Kazakh Month Names
+        const months = ['қаңтар', 'ақпан', 'наурыз', 'сәуір', 'мамыр', 'маусым', 'шілде', 'тамыз', 'қыркүйек', 'қазан', 'қараша', 'желтоқсан'];
+        const now = new Date();
+        const formattedDate = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()} ж., ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+        state.notes.unshift({
+          id: Date.now(),
+          title: title,
+          category: cat,
+          text: text,
+          date: formattedDate
+        });
+
+        document.getElementById('note-title').value = '';
+        document.getElementById('note-input').value = '';
+        updateUI();
+      });
+
+      // Tab Events
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          tabBtns.forEach(b => b.setAttribute('aria-selected', 'false'));
+          btn.setAttribute('aria-selected', 'true');
+          state.activeTab = btn.dataset.day;
+          updateUI();
+        });
+      });
+
+      // Input change events
+      inputs.forEach(inp => {
+        inp.addEventListener('input', (e) => {
+          const key = e.target.dataset.key;
+          const val = parseInt(e.target.value, 10) || 0;
+          state.plans[state.activeTab][key] = val;
+          updateUI();
+        });
+      });
+
+      ranges.forEach(rng => {
+        rng.addEventListener('input', (e) => {
+          const key = e.target.dataset.range;
+          const val = parseInt(e.target.value, 10) || 0;
+          state.plans[state.activeTab][key] = val;
+          updateUI();
+        });
+      });
+
+      // Optimize Button
+      document.getElementById('optimize').addEventListener('click', () => {
+        const opt = optimize(state.plans[state.activeTab]);
+        if (opt.ok) {
+          state.plans[state.activeTab] = opt.plan;
+          document.getElementById('action-feedback').textContent = 'Бос уақыт барынша көбейтілді!';
+          setTimeout(() => document.getElementById('action-feedback').textContent = '', 3000);
+          updateUI();
+        }
+      });
+
+      // Reset Button
+      document.getElementById('reset').addEventListener('click', () => {
+        state.plans[state.activeTab] = JSON.parse(JSON.stringify(defaults[state.activeTab]));
+        updateUI();
+      });
+
+      // Live Timer Functionality
+      let timerInterval = null;
+      let timerSeconds = 90 * 60;
+      let isRunning = false;
+
+      const clockEl = document.getElementById('timer-clock');
+      const startBtn = document.getElementById('timer-start');
+      const pauseBtn = document.getElementById('timer-pause');
+      const resetBtn = document.getElementById('timer-reset');
+
+      function formatClock(sec) {
+        const h = Math.floor(sec / 3600);
+        const m = Math.floor((sec % 3600) / 60);
+        const s = sec % 60;
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      startBtn.addEventListener('click', () => {
+        if (isRunning) return;
+        isRunning = true;
+        startBtn.disabled = true;
+        pauseBtn.disabled = false;
+
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            clockEl.textContent = formatClock(timerSeconds);
+          } else {
+            clearInterval(timerInterval);
+            isRunning = false;
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            
+            playHarmonicAlarm();
+            sendTimerEndNotification();
+          }
+        }, 1000);
+      });
+
+      pauseBtn.addEventListener('click', () => {
+        clearInterval(timerInterval);
+        isRunning = false;
+        startBtn.disabled = false;
+        pauseBtn.disabled = true;
+      });
+
+      resetBtn.addEventListener('click', () => {
+        clearInterval(timerInterval);
+        isRunning = false;
+        startBtn.disabled = false;
+        pauseBtn.disabled = true;
+        const curPlan = state.plans[state.activeTab];
+        const res = calculate(curPlan);
+        timerSeconds = (res.phone || 90) * 60;
+        clockEl.textContent = formatClock(timerSeconds);
+      });
+
+      // Install Dialog
+      const installDialog = document.getElementById('install-dialog');
+      document.getElementById('install-app').addEventListener('click', () => installDialog.showModal());
+      document.getElementById('close-install').addEventListener('click', () => installDialog.close());
+      document.getElementById('install-done').addEventListener('click', () => installDialog.close());
+
+      // Init Load
+      updateUI();
+    });
+  </script>
+</body>
+</html>
